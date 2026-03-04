@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    { "source": "/pay", "destination": "/index.html" },
+    { "source": "/pay/thank-you", "destination": "/index.html?status=complete" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
+}

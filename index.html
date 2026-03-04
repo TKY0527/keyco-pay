@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pay Rent — KeyCo Living</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --card: #ffffff;
+      --primary: #1a3a2a;
+      --accent: #2d7a4f;
+      --accent-light: #e8f5ee;
+      --text: #2c2c2c;
+      --text-muted: #7a7a7a;
+      --border: #e5e2dd;
+      --error: #c0392b;
+      --error-bg: #fdf0ef;
+      --radius: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    /* Header */
+    .brand {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .brand h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 28px;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-top: 6px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      color: var(--primary);
+    }
+
+    /* Form */
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 14px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .field input::placeholder {
+      color: #b5b5b5;
+    }
+
+    /* Button */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 4px;
+      position: relative;
+    }
+
+    .btn:hover { background: #246840; }
+    .btn:active { transform: scale(0.985); }
+
+    .btn:disabled {
+      background: #b5b5b5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Loading spinner */
+    .btn .spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 10px;
+    }
+
+    .btn.loading .spinner { display: inline-block; }
+    .btn.loading .btn-text { opacity: 0.8; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Status Messages */
+    .status {
+      display: none;
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .status.info {
+      display: block;
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid #c3e6d0;
+    }
+
+    .status.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1px solid #f0d0cc;
+    }
+
+    /* Amount preview */
+    .amount-preview {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      background: var(--accent-light);
+      border-radius: 8px;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .amount-preview.show { display: block; }
+
+    .amount-preview .label {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .amount-preview .amount {
+      font-family: 'DM Serif Display', serif;
+      font-size: 36px;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .amount-preview .month {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .amount-preview .pay-now-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .amount-preview .pay-now-btn:hover { background: #246840; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .secure-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+
+    .secure-badge svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Thank you page */
+    .thank-you {
+      display: none;
+      text-align: center;
+      padding: 40px 32px;
+    }
+
+    .thank-you.show { display: block; }
+
+    .thank-you .check-circle {
+      width: 64px;
+      height: 64px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .thank-you .check-circle svg {
+      width: 32px;
+      height: 32px;
+      color: var(--accent);
+    }
+
+    .thank-you h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 24px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .thank-you p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="brand">
+      <h1>KeyCo Living</h1>
+      <p>Rent Payment Portal</p>
+    </div>
+
+    <div class="card">
+      <!-- Step 1: Look up unit -->
+      <div id="lookupForm">
+        <h2>Pay Your Rent</h2>
+
+        <div class="field">
+          <label for="unit">Unit Number</label>
+          <input type="text" id="unit" placeholder="e.g. A-12-03" required autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="e.g. 0123456789" required autocomplete="off" />
+        </div>
+
+        <button class="btn" id="lookupBtn" onclick="lookupTenant()">
+          <span class="spinner"></span>
+          <span class="btn-text">Check Balance</span>
+        </button>
+
+        <div id="status" class="status"></div>
+      </div>
+
+      <!-- Step 2: Show amount & pay -->
+      <div id="amountPreview" class="amount-preview">
+        <div class="label">Amount Due</div>
+        <div class="amount" id="amountDisplay">RM 0.00</div>
+        <div class="month" id="monthDisplay"></div>
+        <button class="pay-now-btn" id="payNowBtn" onclick="redirectToPayment()">
+          Pay Now
+        </button>
+        <div style="margin-top: 12px;">
+          <a href="#" onclick="resetForm(); return false;" style="font-size: 13px; color: var(--text-muted);">
+            ← Back
+          </a>
+        </div>
+      </div>
+
+      <!-- Step 3: Thank you (shown after redirect back) -->
+      <div id="thankYou" class="thank-you">
+        <div class="check-circle">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2>Payment Submitted</h2>
+        <p>Your payment is being processed. You will receive a confirmation shortly.</p>
+      </div>
+
+      <div class="secure-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        Secured by Billplz
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>&copy; 2026 KeyCo Living Sdn Bhd &bull; <a href="https://keycoliving.com">keycoliving.com</a></p>
+    </div>
+  </div>
+
+<script>
+  // ============================================
+  // CONFIGURATION — UPDATE THIS URL
+  // ============================================
+  const N8N_WEBHOOK_URL = 'https://primary-production-3c47d.up.railway.app/webhook/pay';
+
+  // Store payment URL after lookup
+  let paymentUrl = null;
+  let paymentAmount = null;
+
+  // Check if returning from payment (thank you page)
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.has('status') || urlParams.has('billplz')) {
+    document.getElementById('lookupForm').style.display = 'none';
+    document.getElementById('thankYou').classList.add('show');
+  }
+
+  // Step 1: Look up tenant in Lark Base via n8n
+  async function lookupTenant() {
+    const unit = document.getElementById('unit').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const btn = document.getElementById('lookupBtn');
+    const statusEl = document.getElementById('status');
+
+    // Validation
+    if (!unit) {
+      showStatus('Please enter your unit number.', 'error');
+      return;
+    }
+    if (!phone) {
+      showStatus('Please enter your phone number.', 'error');
+      return;
+    }
+
+    // Loading state
+    btn.classList.add('loading');
+    btn.disabled = true;
+    statusEl.style.display = 'none';
+
+    try {
+      const response = await fetch(N8N_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unit, phone })
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.payment_url) {
+        // Success — show amount and pay button
+        paymentUrl = data.payment_url;
+        paymentAmount = data.amount;
+
+        document.getElementById('amountDisplay').textContent = `RM ${parseFloat(data.amount).toFixed(2)}`;
+        document.getElementById('monthDisplay').textContent = data.month || '';
+
+        document.getElementById('lookupForm').style.display = 'none';
+        document.getElementById('amountPreview').classList.add('show');
+      } else {
+        showStatus(data.error || 'No unpaid bills found for this unit. Please check your unit number.', 'error');
+      }
+    } catch (err) {
+      showStatus('Could not connect to payment server. Please try again.', 'error');
+      console.error('Lookup error:', err);
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  }
+
+  // Step 2: Redirect to Billplz payment page
+  function redirectToPayment() {
+    if (paymentUrl) {
+      window.location.href = paymentUrl;
+    }
+  }
+
+  // Reset to initial form
+  function resetForm() {
+    document.getElementById('lookupForm').style.display = 'block';
+    document.getElementById('amountPreview').classList.remove('show');
+    document.getElementById('status').style.display = 'none';
+    paymentUrl = null;
+    paymentAmount = null;
+  }
+
+  // Show status message
+  function showStatus(message, type) {
+    const statusEl = document.getElementById('status');
+    statusEl.textContent = message;
+    statusEl.className = `status ${type}`;
+  }
+
+  // Allow Enter key to submit
+  document.querySelectorAll('#lookupForm input').forEach(input => {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') lookupTenant();
+    });
+  });
+</script>
+
+</body>
+</html>
